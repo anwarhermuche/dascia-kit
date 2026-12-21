@@ -146,6 +146,8 @@ Antes de abrir um PR, rode o validador do kit. Ele confere o padrão Agent Skill
 node scripts/validar.mjs
 ```
 
+As imagens deste README saem de `scripts/gerar-imagens.mjs`. Para mudar o fluxo ou o banner, edite o script e rode `node scripts/gerar-imagens.mjs`. A logo usa os vetores oficiais da DascIA, guardados em `assets/fonte/`; não redesenhe a logo à mão.
+
 ## Créditos
 
 **[Matt Pocock](https://github.com/mattpocock)**, pelo método e pelas skills de engenharia que são a base deste kit ([mattpocock/skills](https://github.com/mattpocock/skills), MIT). **[Cloudflare](https://github.com/cloudflare/security-audit-skill)**, pelo método de auditoria de segurança (MIT). **[Jesse Vincent](https://github.com/obra/superpowers)**, pelo superpowers. **[RTK](https://github.com/rtk-ai/rtk)** e **[Orca](https://github.com/stablyai/orca)**, pelas ferramentas que o setup recomenda. Os detalhes estão em [CREDITOS.md](CREDITOS.md).
@@ -156,4 +158,4 @@ O kit é do **Anwar Hermuche**, da [DascIA](https://dascia.com.br). Lá tem o cu
 
 ## Licença
 
-[MIT](LICENSE). As partes que vieram do Matt Pocock e da Cloudflare mantêm as licenças MIT originais, guardadas em [LICENSES/](LICENSES).
+[MIT](LICENSE). As partes que vieram do Matt Pocock e da Cloudflare mantêm as licenças MIT originais, guardadas em [LICENSES/](LICENSES). A logo e o nome DascIA são marcas da DascIA e não entram na licença MIT.
