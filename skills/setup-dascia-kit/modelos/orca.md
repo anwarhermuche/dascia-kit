@@ -1,0 +1,9 @@
+## Orca: worktrees e agentes em paralelo
+
+Todo projeto roda dentro do Orca. Use o CLI `orca`, sempre com `--json`. Na primeira vez em cada sessão, leia o guia da versão instalada com `orca skills get orca-cli` e, para coordenar agentes, `orca skills get orchestration`. Não adivinhe comando nem flag.
+
+Trabalho novo, ou que pode esbarrar em outra sessão, vai num worktree criado pelo Orca, nunca por `git worktree add`: `orca worktree create --repo id:<repoId> --name <tarefa> --json` (o id sai de `orca repo list --json`; `--base-branch` quando a base não for a padrão, `--parent-worktree active` quando nascer do trabalho atual). Worktree novo vem sem dependências: rode o setup do repo ou clone a pasta com `cp -c -R` do checkout principal. Nos marcos (reproduziu, corrigiu, testou, publicou), atualize o cartão com `orca worktree set --worktree active --comment "..." --json`.
+
+Partes independentes, que não mexem nos mesmos arquivos (ler muitos documentos, pesquisar, escrever peças separadas), vão para agentes supervisionados do Orca em paralelo, não para sub-agentes comuns: `orca orchestration run-create --objective "..."`, um `orca orchestration worker-start --spec "..." --worktree <seletor> --agent {{agente}}` por parte, e `orca orchestration check --wait --types worker_done,escalation,question` rodando em segundo plano enquanto eu sigo no resto. A spec é autocontida: alvo, mudança, limites, quais arquivos o agente pode tocar e como provar que terminou. Confiro cada entrega antes de aceitar, libero o agente com `worker-release` e só encerro quando `worker-list --terminal-state reclaimable` vier vazio. Código que precisa mudar junto fica comigo.
+
+Para passar uma tarefa inteira a outro agente sem acompanhar: `orca worktree create --name <tarefa> --no-parent --agent {{agente}} --prompt "..." --json`.

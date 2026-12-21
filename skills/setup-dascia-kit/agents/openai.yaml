@@ -1,0 +1,3 @@
+interface:
+  display_name: "Setup DascIA Kit"
+  short_description: "Prepara a máquina e o repositório para o kit"

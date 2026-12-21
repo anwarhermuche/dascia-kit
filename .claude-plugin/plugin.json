@@ -1,0 +1,22 @@
+{
+  "name": "dascia-kit",
+  "description": "Skills do curso Do zero à produção da DascIA: sabatina, spec, protótipo navegável, tickets, implementação com TDD e auditoria de segurança. Baseado nas skills de Matt Pocock.",
+  "author": {
+    "name": "Anwar Hermuche (DascIA)",
+    "url": "https://dascia.com.br"
+  },
+  "homepage": "https://github.com/anwarhermuche/dascia-kit",
+  "repository": "https://github.com/anwarhermuche/dascia-kit",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "spec",
+    "prototype",
+    "tickets",
+    "tdd",
+    "code-review",
+    "security",
+    "orca",
+    "dascia"
+  ]
+}

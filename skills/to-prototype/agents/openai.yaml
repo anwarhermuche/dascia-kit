@@ -1,0 +1,3 @@
+interface:
+  display_name: "To Prototype"
+  short_description: "Turn a spec into a navigable HTML prototype, web or mobile app"

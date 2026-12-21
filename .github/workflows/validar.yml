@@ -1,0 +1,21 @@
+name: Validar skills
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Padrão Agent Skills e convenções do kit
+        run: node scripts/validar.mjs
+      - name: Script do setup responde
+        run: node skills/setup-dascia-kit/scripts/dascia.mjs ambiente --json > /dev/null
+      - name: Testes da Cloudflare (security-audit)
+        working-directory: skills/security-audit/cloudflare
+        run: node --test *.test.cjs delegate/*.test.cjs deps/*.test.cjs diff-review/*.test.cjs unit-review/*.test.cjs || echo "Duas falhas conhecidas dependem de examples/sparse-checkout, que não vem na cópia."

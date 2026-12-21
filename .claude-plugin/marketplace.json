@@ -1,0 +1,25 @@
+{
+  "name": "dascia-kit",
+  "owner": {
+    "name": "Anwar Hermuche (DascIA)",
+    "url": "https://dascia.com.br"
+  },
+  "description": "O DascIA Kit como plugin do Claude Code.",
+  "plugins": [
+    {
+      "name": "dascia-kit",
+      "source": "./",
+      "description": "Do zero à produção: grill-with-docs, to-spec, to-prototype, to-tickets-using-prototype, implement e security-audit, mais o setup que confere Orca, RTK, superpowers e o paralelismo da máquina.",
+      "category": "engineering",
+      "keywords": [
+        "skills",
+        "spec",
+        "prototype",
+        "tickets",
+        "tdd",
+        "code-review",
+        "security"
+      ]
+    }
+  ]
+}

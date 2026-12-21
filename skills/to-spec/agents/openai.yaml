@@ -1,0 +1,5 @@
+interface:
+  display_name: "To Spec"
+  short_description: "Transforma a conversa numa spec (PRD)"
+policy:
+  allow_implicit_invocation: false
