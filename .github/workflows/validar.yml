@@ -8,10 +8,10 @@ jobs:
   validar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - name: Padrão Agent Skills e convenções do kit
         run: node scripts/validar.mjs
       - name: Script do setup responde
