@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "abliterado": {
+      "name": "__DASCIA_API_NAME__",
+      "env": ["DASCIA_API_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "__DASCIA_API_BASE__",
+        "apiKey": "{env:DASCIA_API_KEY}"
+      },
+      "discovery": { "format": "openai" }__DASCIA_MODELS__
+    }
+  }
+}

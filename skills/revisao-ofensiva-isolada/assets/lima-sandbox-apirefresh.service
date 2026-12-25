@@ -1,0 +1,8 @@
+[Unit]
+Description=Atualiza os IPs liberados da API na VM isolada
+After=lima-sandbox-fw.service
+Requires=lima-sandbox-fw.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lima-sandbox-apirefresh.sh

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Revisão Ofensiva Isolada"
+  short_description: "Modelo sem filtro numa VM isolada para atacar o seu próprio código"
