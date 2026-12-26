@@ -1,0 +1,110 @@
+#!/bin/bash
+# O único programa que a chave da esteira consegue rodar no servidor. Mora em /usr/local/sbin/publicar-app, do root (0755).
+#   publicar <digest> <sha> <número-da-execução>   o token do registro vem pela entrada padrão
+#   voltar                                          volta para a imagem anterior
+# Tudo o que chega de fora é conferido antes de ser usado, e a imagem só pode vir do repositório fixo abaixo.
+set -euo pipefail
+umask 077
+
+REPOSITORIO=ghcr.io/PREENCHER/PREENCHER     # em minúsculas
+REGISTRO_USUARIO=PREENCHER                  # o dono do repositório no GitHub
+PASTA=/opt/app
+MIGRAR=()                                   # por exemplo: MIGRAR=(node dist/migrar.js). Vazio: sem migração
+COPIAS=14                                   # quantas cópias do banco guardar
+
+read -r acao digest versao numero sobra <<< "${1:-}" || true
+export COMPOSE_PROGRESS=quiet
+cd "$PASTA"
+exec 9> .trava
+flock -w 900 9 || { echo 'Outra publicação está rodando há 15 minutos. Parei.' >&2; exit 1; }
+
+compor() { local arquivo=$1; shift; docker compose --env-file "$arquivo" "$@"; }
+subir() { compor "$1" up -d --no-deps --wait --wait-timeout 180 app < /dev/null; }
+
+provar() {
+  # A versão nova sobe ao lado, com a configuração de verdade e sem receber visitas. Só troca se ela ficar saudável,
+  # para uma versão quebrada nunca tirar do ar a que funciona.
+  local estado=''
+  docker rm --force app-prova > /dev/null 2>&1 || true
+  compor .nova run -d --no-deps --name app-prova app < /dev/null > /dev/null || return 1
+  for _ in $(seq 90); do
+    estado=$(docker inspect --format '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}sem-healthcheck{{end}}' app-prova)
+    case "$estado" in 'running healthy'|'running sem-healthcheck') break ;; exited*|dead*|*unhealthy) break ;; esac
+    sleep 2
+  done
+  case "$estado" in
+    'running healthy'|'running sem-healthcheck') docker rm --force app-prova > /dev/null; return 0 ;;
+  esac
+  echo "A versão nova não ficou saudável ($estado). Últimas linhas dela:" >&2
+  docker logs --tail 40 app-prova >&2 || true
+  docker rm --force app-prova > /dev/null
+  return 1
+}
+
+limpar() {
+  # Guarda só a imagem atual e a anterior. Sem o --all, o Docker novo esconde as imagens presas pelo resumo.
+  local guardar id
+  guardar=$(sed -n 's/^IMAGEM=//p' .atual .anterior 2>/dev/null | xargs -r docker image inspect --format '{{.Id}}' 2>/dev/null || true)
+  for id in $(docker images --all --digests --no-trunc --format '{{.Repository}} {{.ID}}' | awk -v r="$REPOSITORIO" '$1 == r { print $2 }' | sort -u); do
+    grep -qxF "$id" <<< "$guardar" || docker image rm --force "$id" > /dev/null 2>&1 || true
+  done
+}
+
+case "$acao" in
+  publicar)
+    [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ && "$versao" =~ ^[0-9a-f]{40}$ && "$numero" =~ ^[0-9]{1,12}$ && -z "$sobra" ]] \
+      || { echo 'Pedido inválido.' >&2; exit 2; }
+    ultimo=$(cat .numero 2>/dev/null || echo 0)
+    [ "$numero" -ge "$ultimo" ] || { echo "A execução $numero é mais velha que a $ultimo, já publicada. Para voltar, use voltar." >&2; exit 1; }
+
+    IFS= read -r -t 30 token || true
+    DOCKER_CONFIG=$(mktemp -d); export DOCKER_CONFIG
+    trap 'rm -rf "$DOCKER_CONFIG"; rm -f .nova' EXIT
+    if [ -n "${token:-}" ]; then
+      saida=$(printf '%s' "$token" | docker login "${REPOSITORIO%%/*}" -u "$REGISTRO_USUARIO" --password-stdin 2>&1) \
+        || { echo "O registro recusou o login: $saida" >&2; exit 1; }
+    fi
+    unset token
+    docker pull --quiet "$REPOSITORIO@$digest" > /dev/null
+    rm -f "$DOCKER_CONFIG/config.json"
+    printf 'IMAGEM=%s@%s\nVERSAO=%s\n' "$REPOSITORIO" "$digest" "$versao" > .nova
+
+    if grep -qx banco <<< "$(compor .nova config --services)"; then
+      compor .nova up -d --wait --wait-timeout 180 banco < /dev/null
+      mkdir -p copias
+      # A cópia nasce com outro nome e só vira .dump inteira: cópia pela metade não conta como cópia.
+      # shellcheck disable=SC2016
+      compor .nova exec -T banco sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' < /dev/null > copias/.fazendo
+      mv copias/.fazendo "copias/$(date -u +%Y%m%dT%H%M%SZ)-antes-de-${versao:0:12}.dump"
+      find copias -name '*.dump' -printf '%f\n' | sort -r | tail -n "+$((COPIAS + 1))" | sed 's#^#copias/#' | xargs -r rm -f
+      echo 'Cópia do banco feita.'
+    fi
+
+    if [ "${#MIGRAR[@]}" -gt 0 ]; then
+      compor .nova run --rm --no-deps -T app "${MIGRAR[@]}" < /dev/null \
+        || { echo 'A migração falhou. A versão que estava no ar continua.' >&2; exit 1; }
+      echo 'Migração feita.'
+    fi
+
+    provar || { echo 'A versão que estava no ar continua.' >&2; exit 1; }
+
+    if subir .nova; then
+      [ ! -f .atual ] || cp .atual .anterior
+      mv .nova .atual
+      echo "$numero" > .numero
+      compor .atual up -d < /dev/null
+      limpar
+      echo "No ar: $versao"
+    else
+      echo 'A versão nova passou na prova, mas não ficou de pé na troca.' >&2
+      [ ! -f .atual ] || { subir .atual && echo 'A versão de antes voltou.' >&2; }
+      exit 1
+    fi ;;
+  voltar)
+    [ -z "$digest" ] || { echo 'Pedido inválido.' >&2; exit 2; }
+    [ -f .anterior ] || { echo 'Não há versão anterior guardada.' >&2; exit 1; }
+    subir .anterior
+    mv .atual .trocando; mv .anterior .atual; mv .trocando .anterior
+    echo "Voltei para: $(sed -n 's/^VERSAO=//p' .atual)" ;;
+  *) echo 'Pedido inválido. Use publicar ou voltar.' >&2; exit 2 ;;
+esac

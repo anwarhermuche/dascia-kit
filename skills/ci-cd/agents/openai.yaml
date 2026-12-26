@@ -1,0 +1,3 @@
+interface:
+  display_name: "CI/CD"
+  short_description: "Monta e conserta a esteira que testa e publica o projeto"

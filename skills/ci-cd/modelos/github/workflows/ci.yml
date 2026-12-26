@@ -1,0 +1,132 @@
+# O portão de cada mudança: segurança, testes e imagem. Só o que passa aqui é publicado (docs/ci-cd.md).
+#
+# Regras deste arquivo: ação presa pelo SHA do commit; programa baixado preso pela versão e pela soma; o token só lê;
+# nada de pull_request_target; nenhum segredo de produção; dado do evento só entra por variável de ambiente; o checkout
+# não guarda a credencial; os pacotes não rodam script de instalação.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Toda segunda, 8h17 de Brasília: falha nova em dependência velha aparece mesmo sem mudança no código.
+    - cron: '17 11 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # No PR, o push novo cancela o velho. Na main cada commit tem a sua vez, porque cancelar ali pode pular uma publicação.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  seguranca:
+    name: Segurança
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # para achar o último commit verde
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Ferramentas em versão fixa
+        run: ci/ferramenta.sh gitleaks osv-scanner actionlint
+      - name: Nenhum segredo no histórico (gitleaks)
+        if: ${{ !cancelled() }}
+        run: gitleaks git --redact --no-banner --exit-code 1 .
+      # PREENCHER: o arquivo de versões do projeto. Exceção só no osv-scanner.toml, com motivo e data para vencer.
+      - name: Dependências sem falha conhecida (OSV-Scanner)
+        if: ${{ !cancelled() }}
+        run: osv-scanner scan source --config=osv-scanner.toml --lockfile=package-lock.json
+      - name: Esteira bem escrita (actionlint)
+        if: ${{ !cancelled() }}
+        run: actionlint
+      - name: Esteira segura (zizmor)
+        if: ${{ !cancelled() }}
+        run: uvx zizmor@1.33.1 --offline .github
+      # PREENCHER a pasta, ou apagar se o projeto não tem banco. No PR, compara com o branch de destino. No push direto,
+      # com o último commit que passou no CI, porque comparar só com o push anterior deixaria escapar depois de um vermelho.
+      - name: Migração publicada não muda
+        if: ${{ !cancelled() }}
+        env:
+          DESTINO: ${{ github.base_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$DESTINO" ]; then
+            base="origin/$DESTINO"
+          else
+            base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""')
+          fi
+          if [ -z "$base" ]; then echo "::notice::Primeira execução na main: ainda não há versão publicada para comparar."; exit 0; fi
+          ci/migracoes.sh "$base" migrations
+
+  testes:
+    name: Testes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Se os testes usam banco, a mesma versão maior da produção:
+    # services:
+    #   postgres:
+    #     image: postgres:17
+    #     env: { POSTGRES_PASSWORD: so-no-ci }
+    #     ports: ['5432:5432']
+    #     options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      # PREENCHER: só os comandos que existem no projeto.
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  imagem:
+    name: Imagem
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/imagem
+
+  # O único nome que a proteção da main precisa exigir. Trabalho pulado ou cancelado também reprova. Tirou um trabalho
+  # deste arquivo? Tire também do "needs".
+  portao:
+    name: Portão
+    if: always()
+    needs: [seguranca, testes, imagem]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Tudo passou?
+        env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Resultados: $RESULTADOS"
+          for resultado in $RESULTADOS; do [ "$resultado" = success ] || exit 1; done
+
+  # Só para VPS. No Railway, apague este trabalho e o publicar-vps.yml: quem publica é o Railway, com o "Wait for CI".
+  publicar:
+    name: Publicar
+    needs: portao
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    uses: $/.github/workflows/publicar-vps.yml

@@ -1,0 +1,8 @@
+# Copie para .dockerignore. O que não entra na imagem não vaza por ela.
+.git
+.github
+.env*
+node_modules
+dist
+coverage
+*.log

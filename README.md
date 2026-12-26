@@ -43,6 +43,8 @@ As skills seguem o padrão aberto [Agent Skills](https://agentskills.io), então
 
 Achou falha na etapa 6? Volta para a 5, corrige com teste e audita de novo.
 
+Para cada mudança ser testada e publicada sozinha, use a [`ci-cd`](skills/ci-cd/SKILL.md) uma vez por projeto, logo depois da primeira parte funcionando. Ela não é uma etapa: é a esteira por onde todas as outras passam.
+
 ## Instalar
 
 ### Em qualquer agente (recomendado)
@@ -136,6 +138,7 @@ O texto completo da seção do Orca está em [skills/setup-dascia-kit/modelos/or
 | [`implement`](skills/implement/SKILL.md) | Implementa um ticket, ou a fronteira inteira em paralelo | Matt Pocock, com o paralelismo da DascIA |
 | [`tdd`](skills/tdd/SKILL.md) | O ciclo vermelho e verde, com testes que valem a pena guardar | Matt Pocock |
 | [`code-review`](skills/code-review/SKILL.md) | Revisão em dois eixos separados: padrões do repositório e fidelidade à spec | Matt Pocock |
+| [`ci-cd`](skills/ci-cd/SKILL.md) | Monta, revisa e conserta a esteira que testa e publica o projeto, no Railway ou numa VPS, com OSV-Scanner, Dependabot, conferência da versão no ar e volta | DascIA |
 | [`security-audit`](skills/security-audit/SKILL.md) | Revisão de mudança, auditoria completa, app mobile e modelo de ameaça | Cloudflare, com adaptações da DascIA |
 | [`revisao-ofensiva-isolada`](skills/revisao-ofensiva-isolada/SKILL.md) | Roda um modelo sem filtro numa VM isolada para atacar o seu próprio código e achar falhas, com prova executável para cada achado | DascIA |
 

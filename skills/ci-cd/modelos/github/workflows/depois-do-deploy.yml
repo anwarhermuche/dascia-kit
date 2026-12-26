@@ -1,0 +1,27 @@
+# Para quem publica sozinho a partir do GitHub (Railway, Vercel, Heroku). A hospedagem avisa o GitHub a cada publicação,
+# e aqui a produção é conferida de fora. Se falhar, o GitHub manda e-mail; o jeito de voltar está em docs/ci-cd.md.
+# Não pega a publicação que a hospedagem PULOU, porque aí não chega aviso: para essa, rode ci/no-ar.sh com o sha.
+name: Depois da publicação
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  confere:
+    name: A produção responde
+    # A variável AMBIENTE_PRODUCAO do repositório guarda o nome do ambiente como a hospedagem escreve. Ele só aparece depois
+    # da primeira publicação: gh api repos/{owner}/{repo}/deployments --jq '.[].environment'. Sem ela, nada é conferido.
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == vars.AMBIENTE_PRODUCAO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          SITE: ${{ vars.SITE_URL }}
+          VERSAO: ${{ github.event.deployment.sha }}
+        run: ci/no-ar.sh "$SITE" "$VERSAO"

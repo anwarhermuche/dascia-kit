@@ -1,0 +1,97 @@
+# Publica na VPS. O CI chama este arquivo depois do Portão, só na main. A imagem que sobe é a mesma que foi varrida e
+# provada aqui, presa pelo resumo (digest). O servidor só aceita dois pedidos, publicar e voltar (vps/publicar-app).
+#
+# No environment "producao" do GitHub:
+#   segredo  VPS_CHAVE        a chave privada SSH, usada só para isto
+#   variável VPS_HOST         o endereço do servidor
+#   variável VPS_PORTA        a porta do SSH (vazia vale 22)
+#   variável VPS_KNOWN_HOSTS  a linha do ssh-keyscan, conferida no painel da hospedagem
+#   variável SITE_URL         o endereço público, com https
+name: Publicar na VPS
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  imagem:
+    name: Constrói, prova e guarda a imagem
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.envio.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/imagem
+        with:
+          tag: app:publicar
+      - name: Envia para o GHCR
+        id: envio
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          repositorio="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag app:publicar "$repositorio:$GITHUB_SHA"
+          docker push --quiet "$repositorio:$GITHUB_SHA"
+          docker logout ghcr.io
+          digest=$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' app:publicar | grep "^$repositorio@" | head -1 | cut -d@ -f2)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+  servidor:
+    name: Sobe no servidor
+    needs: imagem
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment:
+      name: producao
+      url: ${{ vars.SITE_URL }}
+    # Uma publicação de cada vez, e nunca cancelada no meio.
+    concurrency:
+      group: producao
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepara o SSH
+        env:
+          CHAVE: ${{ secrets.VPS_CHAVE }}
+          CONHECIDOS: ${{ vars.VPS_KNOWN_HOSTS }}
+          HOST: ${{ vars.VPS_HOST }}
+          PORTA: ${{ vars.VPS_PORTA || '22' }}
+        run: |
+          [ -n "$CHAVE" ] && [ -n "$CONHECIDOS" ] && [ -n "$HOST" ] || { echo "::error::Falta VPS_CHAVE, VPS_KNOWN_HOSTS ou VPS_HOST no environment producao."; exit 1; }
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$CHAVE" > ~/.ssh/publicar)
+          printf '%s\n' "$CONHECIDOS" > ~/.ssh/known_hosts
+          printf 'Host vps\n  HostName %s\n  Port %s\n  User publicador\n  IdentityFile ~/.ssh/publicar\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 15\n' "$HOST" "$PORTA" > ~/.ssh/config
+      # O token para baixar a imagem é o deste trabalho: vai pela entrada padrão e morre quando o trabalho acaba.
+      - name: Publica
+        env:
+          TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.imagem.outputs.digest }}
+        run: |
+          # shellcheck disable=SC2029
+          printf '%s\n' "$TOKEN" | ssh vps "publicar $DIGEST $GITHUB_SHA $GITHUB_RUN_NUMBER"
+      - name: Confere de fora
+        id: fora
+        env:
+          SITE: ${{ vars.SITE_URL }}
+        run: ci/no-ar.sh "$SITE" "$GITHUB_SHA"
+      - name: Volta para a versão anterior
+        if: failure() && steps.fora.outcome == 'failure'
+        run: ssh vps voltar < /dev/null
+      - name: Apaga a chave
+        if: always()
+        run: rm -rf ~/.ssh/publicar

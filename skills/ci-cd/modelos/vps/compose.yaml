@@ -1,0 +1,61 @@
+# Mora em /opt/app/compose.yaml, do root. A esteira não muda este arquivo: ela só troca a imagem.
+# IMAGEM e VERSAO vêm do arquivo que o publicar-app escreve.
+name: app
+
+services:
+  app:
+    image: ${IMAGEM:?rode pelo publicar-app}
+    restart: unless-stopped
+    env_file: app.env
+    environment:
+      VERSAO: ${VERSAO:-desconhecida}
+      PORT: '3000'
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/saude').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 5s
+    stop_grace_period: 30s
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 1g
+    logging: &registro
+      driver: json-file
+      options: { max-size: 10m, max-file: '5' }
+    depends_on:
+      banco: { condition: service_healthy }
+    networks: [dentro, fora]
+
+  banco:
+    image: postgres:17
+    restart: unless-stopped
+    # Sem "ports": o banco não aparece na internet. Porta publicada pelo Docker passa por cima do ufw.
+    env_file: banco.env
+    volumes: ['banco:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    logging: *registro
+    networks: [dentro]
+
+  # Cuida do HTTPS sozinho e segura os pedidos nos segundos em que o app troca de versão.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ['80:80', '443:443', '443:443/udp']
+    volumes: ['./Caddyfile:/etc/caddy/Caddyfile:ro', 'caddy:/data']
+    logging: *registro
+    networks: [fora]
+
+networks:
+  dentro: { internal: true }
+  fora: {}
+
+volumes:
+  banco: {}
+  caddy: {}

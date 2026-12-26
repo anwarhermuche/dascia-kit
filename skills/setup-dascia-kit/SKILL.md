@@ -97,6 +97,7 @@ Olhe o repositório, sem supor nada:
 - `docs/adr/` e qualquer `src/*/docs/adr/`.
 - `docs/agents/`: este setup já rodou antes?
 - `.scratch/`: sinal de que o projeto já usa tickets em markdown local.
+- `.github/workflows/` ou `.gitlab-ci.yml`: existe esteira que testa cada mudança?
 - Quantos contextos delimitados (bounded contexts, no sentido do DDD) existem. Quase todo repositório tem um só.
 
 ### 2. Mostre o que achou e pergunte
@@ -152,7 +153,7 @@ No GitHub ou no GitLab, crie os rótulos que o tracker ainda não tem (`gh label
 
 ### 4. Fechar a parte Repositório
 
-Diga que o setup do repositório terminou e que a pessoa pode editar os arquivos de `docs/agents/` à mão quando quiser. Só é preciso rodar esta parte de novo para trocar de tracker ou recomeçar. Sugira começar o fluxo pela skill `grill-with-docs`.
+Diga que o setup do repositório terminou e que a pessoa pode editar os arquivos de `docs/agents/` à mão quando quiser. Só é preciso rodar esta parte de novo para trocar de tracker ou recomeçar. Sugira começar o fluxo pela skill `grill-with-docs`. Se o repositório já tem código rodando e nenhuma esteira, diga em uma frase o que ela faz e ofereça a skill `ci-cd` (`../ci-cd/SKILL.md`).
 
 ## Notas por agente
 

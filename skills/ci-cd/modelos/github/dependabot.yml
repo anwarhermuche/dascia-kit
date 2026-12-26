@@ -1,0 +1,34 @@
+# Atualizações em PRs pequenos. Versão nova espera 7 dias (cooldown), porque pacote envenenado costuma ser descoberto nos
+# primeiros dias. Correção de segurança não espera: o Dependabot não aplica o prazo a ela.
+# PREENCHER: deixe só os ecossistemas que o projeto usa (npm, bun, pip, uv, bundler, gomod, cargo, composer...).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      menores:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: github-actions
+    # A segunda pasta só existe em projeto com ação própria: apague se não for o caso. Havendo, sem ela as ações usadas lá
+    # dentro ficam velhas para sempre.
+    directories: ['/', '/.github/actions/*']
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      acoes:
+        patterns: ['*']

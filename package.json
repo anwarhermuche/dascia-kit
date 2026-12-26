@@ -2,7 +2,7 @@
   "name": "dascia-kit",
   "version": "1.0.0",
   "private": true,
-  "description": "Skills do curso Do zero à produção da DascIA: sabatina, spec, protótipo navegável, tickets, implementação com TDD e auditoria de segurança. Baseado nas skills de Matt Pocock e revisão ofensiva isolada.",
+  "description": "Skills do curso Do zero à produção da DascIA: sabatina, spec, protótipo navegável, tickets, implementação com TDD, esteira de CI/CD e auditoria de segurança. Baseado nas skills de Matt Pocock e revisão ofensiva isolada.",
   "license": "MIT",
   "repository": {
     "type": "git",

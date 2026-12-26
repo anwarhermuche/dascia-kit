@@ -1,6 +1,6 @@
 {
   "name": "dascia-kit",
-  "description": "Skills do curso Do zero à produção da DascIA: sabatina, spec, protótipo navegável, tickets, implementação com TDD e auditoria de segurança. Baseado nas skills de Matt Pocock.",
+  "description": "Skills do curso Do zero à produção da DascIA: sabatina, spec, protótipo navegável, tickets, implementação com TDD, esteira de CI/CD e auditoria de segurança. Baseado nas skills de Matt Pocock.",
   "author": {
     "name": "Anwar Hermuche (DascIA)",
     "url": "https://dascia.com.br"
@@ -15,6 +15,7 @@
     "tickets",
     "tdd",
     "code-review",
+    "ci-cd",
     "security",
     "orca",
     "dascia"

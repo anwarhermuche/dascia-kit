@@ -26,7 +26,7 @@ A skill `security-audit` carrega, na pasta `skills/security-audit/cloudflare/`, 
 
 ## DascIA
 
-São originais da DascIA (Anwar Hermuche): `to-prototype` (com o kit de protótipo navegável e o verificador), `to-tickets-using-prototype` (com o inventário do protótipo), a parte Máquina do `setup-dascia-kit` (diagnóstico do ambiente, RTK, superpowers, Orca e limites de paralelismo) e o Passo 0 que liga todas as skills.
+São originais da DascIA (Anwar Hermuche): `to-prototype` (com o kit de protótipo navegável e o verificador), `to-tickets-using-prototype` (com o inventário do protótipo), `ci-cd` (com os modelos de esteira para Railway e VPS), a parte Máquina do `setup-dascia-kit` (diagnóstico do ambiente, RTK, superpowers, Orca e limites de paralelismo) e o Passo 0 que liga todas as skills.
 
 ## Ferramentas recomendadas
 

@@ -1,0 +1,33 @@
+# Constrói a imagem, procura falhas nela e prova que ela sobe. Usada no CI (só confere) e na publicação (confere e publica
+# a mesma imagem que passou aqui).
+name: Imagem
+description: Constrói, varre e sobe a imagem do app
+inputs:
+  tag:
+    description: Nome local da imagem
+    default: app:ci
+runs:
+  using: composite
+  steps:
+    - name: Constrói
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+      run: docker build --pull --build-arg "VERSAO=$GITHUB_SHA" -t "$TAG" .
+    - name: Falhas graves com correção (Trivy)
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+      run: |
+        ci/ferramenta.sh trivy
+        "$RUNNER_TEMP/bin/trivy" image --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$TAG"
+    # PREENCHER: as variáveis que o app exige para subir, sempre com valores falsos. Se ele precisa de banco para subir,
+    # crie uma rede do Docker e suba o banco aqui também.
+    - name: A imagem sobe e responde
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+      run: |
+        docker run -d --name prova -p 127.0.0.1:3000:3000 -e PORT=3000 "$TAG"
+        if ! TENTATIVAS=30 ESPERA=1 ci/no-ar.sh http://127.0.0.1:3000 "$GITHUB_SHA"; then docker logs prova; exit 1; fi
+        docker rm -f prova > /dev/null

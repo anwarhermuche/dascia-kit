@@ -1,0 +1,7 @@
+# O actionlint 1.7.12 ainda não conhece "uses: $/...", o jeito novo (julho de 2026) de apontar para o próprio repositório.
+# Quando uma versão nova conhecer, apague este arquivo.
+paths:
+  .github/workflows/*.yml:
+    ignore:
+      - 'specifying action "\$/.+" in invalid format'
+      - 'reusable workflow call "\$/.+" at "uses" is not following the format'

@@ -14,6 +14,14 @@ jobs:
           node-version: 22
       - name: Padrão Agent Skills e convenções do kit
         run: node scripts/validar.mjs
+      - name: Scripts dos modelos da ci-cd (shellcheck)
+        run: shellcheck skills/ci-cd/modelos/ci/*.sh skills/ci-cd/modelos/vps/publicar-app skills/ci-cd/modelos/vps/preparar.sh
+      - name: Workflows dos modelos da ci-cd (actionlint)
+        run: |
+          skills/ci-cd/modelos/ci/ferramenta.sh actionlint gitleaks osv-scanner trivy
+          mkdir -p "$RUNNER_TEMP/prova" && cd "$RUNNER_TEMP/prova" && git init -q .
+          cp -R "$GITHUB_WORKSPACE/skills/ci-cd/modelos/github" .github
+          "$RUNNER_TEMP/bin/actionlint"
       - name: Script do setup responde
         run: node skills/setup-dascia-kit/scripts/dascia.mjs ambiente --json > /dev/null
       - name: Testes da Cloudflare (security-audit)

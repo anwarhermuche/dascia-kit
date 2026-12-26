@@ -1,0 +1,9 @@
+PREENCHER.com.br {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy app:3000 {
+		# Na troca de versão, o pedido espera o app novo em vez de receber erro 502.
+		lb_try_duration 30s
+		lb_try_interval 250ms
+	}
+}

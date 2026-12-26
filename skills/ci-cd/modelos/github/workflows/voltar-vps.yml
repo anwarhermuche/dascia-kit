@@ -1,0 +1,31 @@
+# Volta a produção para a versão anterior: Actions, "Voltar a versão", Run workflow. Não desfaz migração de banco.
+# O próximo push na main publica de novo, então depois de voltar reverta ou corrija a mudança.
+name: Voltar a versão
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  voltar:
+    name: Volta para a versão anterior
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: producao
+    concurrency:
+      group: producao
+      cancel-in-progress: false
+    steps:
+      - name: Volta
+        env:
+          CHAVE: ${{ secrets.VPS_CHAVE }}
+          CONHECIDOS: ${{ vars.VPS_KNOWN_HOSTS }}
+          HOST: ${{ vars.VPS_HOST }}
+          PORTA: ${{ vars.VPS_PORTA || '22' }}
+        run: |
+          install -d -m 700 ~/.ssh
+          trap 'rm -f ~/.ssh/publicar' EXIT
+          (umask 077; printf '%s\n' "$CHAVE" > ~/.ssh/publicar)
+          printf '%s\n' "$CONHECIDOS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/publicar -p "$PORTA" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "publicador@$HOST" voltar < /dev/null

@@ -1,0 +1,7 @@
+# Exceções do OSV-Scanner. Cada uma diz por que a falha não alcança a produção e tem data para vencer: vencida, o CI volta
+# a reprovar e alguém confere de novo. Exceção sem data não entra.
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2027-01-31
+# reason = "pacote usado só no lint, fora da imagem; correção ainda não saiu para a versão que usamos"

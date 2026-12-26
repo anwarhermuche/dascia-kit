@@ -9,7 +9,7 @@
     {
       "name": "dascia-kit",
       "source": "./",
-      "description": "Do zero à produção: grill-with-docs, to-spec, to-prototype, to-tickets-using-prototype, implement, security-audit e a revisao-ofensiva-isolada (red team do proprio codigo numa VM isolada), mais o setup que confere Orca, RTK, superpowers e o paralelismo da máquina.",
+      "description": "Do zero à produção: grill-with-docs, to-spec, to-prototype, to-tickets-using-prototype, implement, ci-cd, security-audit e a revisao-ofensiva-isolada (red team do proprio codigo numa VM isolada), mais o setup que confere Orca, RTK, superpowers e o paralelismo da máquina.",
       "category": "engineering",
       "keywords": [
         "skills",
@@ -18,6 +18,7 @@
         "tickets",
         "tdd",
         "code-review",
+        "ci-cd",
         "security",
         "red-team"
       ]

@@ -27,6 +27,7 @@ Com a seção presente, siga o que ela diz. Nunca rode mais agentes ou worktrees
 3. Rode a checagem de tipos com frequência, um arquivo de teste por vez com frequência, e a suíte inteira uma vez no fim.
 4. Faça commit do trabalho no branch atual.
 5. Rode a skill `code-review` (`../code-review/SKILL.md`) sobre todos os commits desta sessão. Faça commit das correções por cima.
+6. Se o projeto tem esteira (CI) e a pessoa mandou subir o código, o ticket só está pronto com ela verde no commit que subiu. Vermelha, conserte a causa, nunca a barreira (`../ci-cd/CONSERTAR.md`).
 
 ## Vários tickets em paralelo
 
@@ -42,4 +43,4 @@ Quando a pessoa pede vários tickets de uma vez ("implementa a fronteira", "faz 
 
 ## Fechar
 
-Diga o que foi implementado, os commits, o resultado da suíte inteira e o que a revisão apontou. Sugira o próximo passo do fluxo: a skill `security-audit`, antes de publicar.
+Diga o que foi implementado, os commits, o resultado da suíte inteira e o que a revisão apontou. Sugira o próximo passo do fluxo: a skill `security-audit`, antes de publicar. Se o projeto ainda não tem esteira que testa e publica, sugira também a skill `ci-cd` (`../ci-cd/SKILL.md`).

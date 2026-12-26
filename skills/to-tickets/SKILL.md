@@ -47,6 +47,8 @@ Quebre o trabalho em tickets **tracer bullet**.
 
 </regras-da-fatia-vertical>
 
+**Projeto sem esteira de CI/CD** ganha um ticket para ela, logo depois da primeira fatia que roda de ponta a ponta: "cada mudança é testada sozinha e publicada quando passa", feito com a skill `ci-cd` (`../ci-cd/SKILL.md`). Assim todos os tickets seguintes já nascem protegidos. Proponha na sabatina do passo 4; a pessoa pode recusar.
+
 Dê a cada ticket as suas **arestas de bloqueio**: os outros tickets que precisam terminar antes de ele começar. Um ticket sem bloqueio pode começar na hora.
 
 **Refatorações largas são a exceção à fatia vertical.** Uma **refatoração larga** é uma mudança mecânica só (renomear uma coluna, trocar o tipo de um símbolo compartilhado) cujo **raio de impacto** se espalha pelo código inteiro, de modo que uma edição quebra milhares de chamadas de uma vez e nenhuma fatia vertical consegue ficar verde. Não force num tracer bullet; faça em **expandir e contrair**. Primeiro expanda: acrescente a forma nova ao lado da velha, para nada quebrar. Depois migre as chamadas em lotes do tamanho do raio de impacto (por pacote, por pasta), cada lote um ticket bloqueado pela expansão, com o CI verde de lote em lote porque a forma velha ainda existe. Por fim contraia: apague a forma velha quando não sobrar quem chame, num ticket bloqueado por todos os lotes. Quando nem os lotes conseguem ficar verdes sozinhos, mantenha a sequência mas deixe os lotes num branch de integração comum, todos bloqueando um ticket final de integrar e verificar; o verde só é prometido ali.

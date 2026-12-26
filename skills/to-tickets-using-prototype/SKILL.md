@@ -48,7 +48,7 @@ Nunca use uma ferramenta que controle o navegador da pessoa (extensões como o C
 
 ### 2. Explorar o código (passo 2 da to-tickets)
 
-Igual à to-tickets. Some a pergunta: o que do protótipo o código de produção já tem? Num repositório quase vazio, o primeiro ticket ergue a base pelo caminho mais fino.
+Igual à to-tickets. Some a pergunta: o que do protótipo o código de produção já tem? Num repositório quase vazio, o primeiro ticket ergue a base pelo caminho mais fino, e o ticket da esteira de CI/CD vem logo depois dele, como diz a to-tickets.
 
 ### 3. Fatiar a partir do protótipo (passo 3 da to-tickets)
 
